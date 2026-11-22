@@ -5,6 +5,12 @@ const authService = new AuthService();
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const registerEmailRegex =
+  /^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$/i;
+
+const nameRegex =
+  /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u;
+
 export class AuthController {
   getPublicUser(id: number) {
     return authService.getPublicUser(id);
@@ -47,7 +53,22 @@ export class AuthController {
         });
       }
 
-      if (!emailRegex.test(normalizedEmail)) {
+      if (!nameRegex.test(normalizedName)) {
+        return res.status(400).json({
+          error: {
+            code: "INVALID_NAME",
+            message: "El nombre contiene caracteres no permitidos",
+            fields: {
+              nombre: "Utiliza solamente letras, espacios, guiones y apóstrofes",
+            },
+          },
+        });
+      }
+
+      if (
+          normalizedEmail.length > 254 ||
+          !registerEmailRegex.test(normalizedEmail)
+      )  {
         return res.status(400).json({
           error: {
             code: "INVALID_EMAIL",
